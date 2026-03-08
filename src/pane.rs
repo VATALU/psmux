@@ -36,8 +36,8 @@ static CACHED_SHELL_PATH: std::sync::OnceLock<Option<String>> = std::sync::OnceL
 fn cached_shell() -> Option<&'static str> {
     CACHED_SHELL_PATH.get_or_init(|| {
         which::which("pwsh").ok()
-            .or_else(|| which::which("cmd").ok())
-            .map(|p| p.to_string_lossy().into_owned())
+                .or_else(|| which::which("cmd").ok())
+                .map(|p| p.to_string_lossy().into_owned())
     }).as_deref()
 }
 
@@ -500,7 +500,7 @@ pub fn build_command(command: Option<&str>, env_shim: bool) -> CommandBuilder {
     let cwd = std::env::current_dir().ok();
     if let Some(cmd) = command {
         let shell = cached_shell().map(|s| s.to_string());
-        
+
         match shell {
             Some(path) => {
                 let mut builder = CommandBuilder::new(&path);
@@ -508,11 +508,11 @@ pub fn build_command(command: Option<&str>, env_shim: bool) -> CommandBuilder {
                 builder.env("TERM", "xterm-256color");
                 builder.env("COLORTERM", "truecolor");
                 builder.env("PSMUX_SESSION", "1");
-                
+
                 if path.to_lowercase().contains("pwsh") {
-                    builder.args(["-NoLogo", "-Command", cmd]);
+                    builder.args(["-NoLogo", "-NoExit", "-Command", cmd]);
                 } else {
-                    builder.args(["/C", cmd]);
+                    builder.args(["/K", cmd]);
                 }
                 builder
             }
@@ -522,7 +522,7 @@ pub fn build_command(command: Option<&str>, env_shim: bool) -> CommandBuilder {
                 builder.env("TERM", "xterm-256color");
                 builder.env("COLORTERM", "truecolor");
                 builder.env("PSMUX_SESSION", "1");
-                builder.args(["-NoLogo", "-Command", cmd]);
+                builder.args(["-NoLogo", "-NoExit", "-Command", cmd]);
                 builder
             }
         }
